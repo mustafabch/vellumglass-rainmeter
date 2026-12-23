@@ -1,0 +1,2 @@
+﻿[Variables]
+SettingsTab=Style

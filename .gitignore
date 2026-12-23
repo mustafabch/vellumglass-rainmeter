@@ -1,0 +1,18 @@
+# Local user overrides & runtime state
+*.bak
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
+
+# Generated wallpaper cache
+@Resources/Wallpaper/blurred.png
+!@Resources/Wallpaper/.gitkeep
+
+# Optional local secrets
+@Resources/Secrets.inc
+
+# Editor / OS artifacts
+.DS_Store
+.vscode/
+.idea/
