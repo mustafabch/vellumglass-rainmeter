@@ -12,6 +12,10 @@ desktop.ini
 # Optional local secrets
 @Resources/Secrets.inc
 
+# Local PhotoFrame image payload
+skins/PhotoFrame/Photos/*
+!skins/PhotoFrame/Photos/.gitkeep
+
 # Editor / OS artifacts
 .DS_Store
 .vscode/

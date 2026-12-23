@@ -28,6 +28,9 @@ function Update()
 	for d = 1, daysInMonth[m] do
 		local slot = d + startOffset
 		SKIN:Bang('!SetVariable', 'Day'..slot, d)
+		if d == tonumber(os.date('%d')) then
+			SKIN:Bang('!SetVariable', 'TodayIndex', slot)
+		end
 	end
     
     return "Done"
