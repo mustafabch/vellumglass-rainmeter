@@ -1,20 +1,20 @@
-﻿; ═══════════════════════════════════════════════════════════════
-; VellumGlass - Centralized Variables Configuration
+﻿[Variables]
+; ═══════════════════════════════════════════════════════════════
+; VellumGlass — Global Theme Variables (@Resources\Variables.inc)
+; Edit via Settings.ini for automatic RGBA & contrast derivation.
 ; ═══════════════════════════════════════════════════════════════
 
-[Variables]
-
 ; ═══════════════════════════════════════════════════════════════
-; 🧩 Theme Group & Mode
+; Theme Group & Mode
 ; ═══════════════════════════════════════════════════════════════
 ThemeGroup=VellumGlassGroup
 ThemeMode=Dark
-ActivePreset=None
+ActivePreset=FrostDark
 TargetColorKey=ColorAccentRGB
-CurrentTargetRGB=64,0,64
+CurrentTargetRGB=56,189,248
 
 ; ═══════════════════════════════════════════════════════════════
-; 💾 Custom Preset Slot (Saved via Settings Panel)
+; Custom Preset Slot (Saved via Settings Panel)
 ; ═══════════════════════════════════════════════════════════════
 CustomPresetSaved=0
 CustomPresetThemeMode=Dark
@@ -22,59 +22,65 @@ CustomPresetBlurType=Wallpaper
 CustomPresetBlurCorner=Round
 CustomPresetCornerRadius=32
 CustomPresetStrokeWidth=1
-CustomPresetBgAlpha=26
+CustomPresetBgAlpha=120
 CustomPresetBlurStrength=50
-CustomPresetStrokeAlpha=60
-CustomPresetColorAccentRGB=72,209,204
+CustomPresetStrokeAlpha=70
+CustomPresetColorBgRGB=16,22,34
+CustomPresetColorSurfaceRGB=24,33,50
+CustomPresetColorStrokeRGB=148,175,214
+CustomPresetColorTextRGB=236,242,255
+CustomPresetColorSubTextRGB=174,190,218
+CustomPresetColorAccentRGB=56,189,248
 CustomPresetFontUI=Readex Pro
 CustomPresetFontArabic=Readex Pro
 CustomPresetFontArabicBold=Readex Pro
 CustomPresetFontSizeBase=12
 
 ; ═══════════════════════════════════════════════════════════════
-; 🎨 Base RGB & Alpha Tokens (For Opacity Slider & Dark/Light Mode)
+; Base RGB & Alpha Tokens (Decoupled for Clear Contrast)
 ; ═══════════════════════════════════════════════════════════════
-ColorBgRGB=204,222,255
-ColorSurfaceRGB=204,222,255
-ColorStrokeRGB=204,222,255
-ColorTextRGB=204,222,255
-ColorSubTextRGB=204,222,255
-ColorAccentRGB=64,0,64
+ColorBgRGB=16,22,34
+ColorSurfaceRGB=24,33,50
+ColorStrokeRGB=148,175,214
+ColorTextRGB=236,242,255
+ColorSubTextRGB=174,190,218
+ColorAccentRGB=56,189,248
 ColorHoverRGB=255,255,255
 ColorRingBackRGB=255,255,255
 ColorInputBgRGB=22,26,36
-ColorInputTextRGB=255,255,255
+ColorInputTextRGB=240,244,255
 ColorUrgentRGB=251,191,36
 
-BgAlpha=26
+BgAlpha=120
 BlurStrength=50
-StrokeAlpha=60
-SubTextAlpha=180
-RingBackAlpha=30
-WaveBackAlpha=20
-WaveFrontAlpha=35
+StrokeAlpha=70
+SubTextAlpha=195
+RingBackAlpha=36
+WaveBackAlpha=26
+WaveFrontAlpha=46
 
 ; ═══════════════════════════════════════════════════════════════
-; 🖌️ Composed RGBA Theme Colors
+; Composed RGBA Theme Colors (Fully Resolved)
 ; ═══════════════════════════════════════════════════════════════
-GlassFill=204,222,255,26
-GlassStroke=204,222,255,60
-ColorBg=204,222,255,26
-ColorStroke=204,222,255,60
+GlassFill=16,22,34,120
+GlassStroke=148,175,214,70
+ColorBg=16,22,34,120
+ColorSurface=24,33,50,120
+ColorStroke=148,175,214,70
 
-ColorPrimary=204,222,255,255
-ColorSecondary=204,222,255,180
-ColorText=204,222,255,255
-ColorLabel=204,222,255,180
-ColorTextMuted=204,222,255,160
+ColorPrimary=236,242,255,255
+ColorSecondary=174,190,218,195
+ColorText=236,242,255,255
+ColorLabel=174,190,218,195
+ColorTextMuted=174,190,218,165
 
-ColorAccent=64,0,64,255
-ColorIconPin=64,0,64,255
+ColorAccent=56,189,248,255
+ColorIconPin=56,189,248,255
 ColorHover=255,255,255,255
-ColorRingBack=255,255,255,30
+ColorRingBack=255,255,255,36
 
-WaveColorBack=204,222,255,20
-WaveColorFront=204,222,255,35
+WaveColorBack=56,189,248,26
+WaveColorFront=56,189,248,46
 InputBgColor=24,28,40,185
 InputBgColorStrong=16,20,30,235
 ColorInputText=240,244,255,255
@@ -86,7 +92,7 @@ DockBtnHoverFill=255,255,255,24
 DockDividerColor=255,255,255,80
 
 ; ═══════════════════════════════════════════════════════════════
-; 🔤 Font Settings (Latin & Arabic)
+; Font Settings (Latin & Arabic)
 ; ═══════════════════════════════════════════════════════════════
 FontName=Google Sans Flex
 FontBold=Google Sans Flex Black
@@ -114,7 +120,7 @@ FontArabicBold=#FontReadex#
 FontSizeBase=12
 
 ; ═══════════════════════════════════════════════════════════════
-; 📐 Shape & Background Mode Settings
+; Shape & Background Mode Settings
 ; ═══════════════════════════════════════════════════════════════
 CornerRadius=32
 StrokeWidth=1
@@ -132,20 +138,29 @@ MonitorOriginY=0
 GlassCropDivider=1
 
 ; ═══════════════════════════════════════════════════════════════
-; 🌐 Weather API & Location Settings
+; Weather API, Location & Offline Prayer Calibration
 ; ═══════════════════════════════════════════════════════════════
 APIKey=
+; Auto-managed by SettingsHelper.lua: 1 skips OpenWeatherMap when APIKey is blank (Open-Meteo default fallback)
+WeatherOwmDisabled=1
 Location=Oued Athmania,DZ
+LocationEncoded=Oued%20Athmania,DZ
 PrayerCity=Oued Athmania,DZ
 PrayerLat=36.2496
 PrayerLon=6.2871
 PrayerMethod=19
-PrayerURL=https://api.aladhan.com/v1/timings?latitude=#PrayerLat#&longitude=#PrayerLon#&method=#PrayerMethod#
+; Prayer times are calculated offline by PrayerTimes.lua & TaskbarStrip.lua
+; Per-prayer minute offsets (-30..+30), isolated from theme/glass presets
+PrayerOffsetFajr=0
+PrayerOffsetDhuhr=0
+PrayerOffsetAsr=0
+PrayerOffsetMaghrib=0
+PrayerOffsetIsha=0
 Units=metric
-URL=https://api.openweathermap.org/data/2.5/weather?q=#Location#&units=#Units#&appid=#APIKey#
+URL=https://api.openweathermap.org/data/2.5/weather?q=#LocationEncoded#&units=#Units#&appid=#APIKey#
 
 ; ═══════════════════════════════════════════════════════════════
-; 🌦️ Weather Widget Layout & Dimensions
+; Weather Widget Layout & Dimensions
 ; ═══════════════════════════════════════════════════════════════
 Width=424
 Height=160

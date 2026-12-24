@@ -35,21 +35,21 @@ local function normalizeRgb(val)
     return string.format("%d,%d,%d", r, g, b)
 end
 
-local function computeInputDerived(rgb)
-    local clean = normalizeRgb(rgb) or "106,130,251"
+local function computeInputDerived(bgRgb, mode)
+    local clean = normalizeRgb(bgRgb) or "16,22,34"
     local r, g, b = clean:match("^(%d+),(%d+),(%d+)$")
     r, g, b = tonumber(r), tonumber(g), tonumber(b)
     local luminance = 0.299 * r + 0.587 * g + 0.114 * b
-    if luminance > 145 then
-        return "255,255,255,190", "255,255,255,235", "20,24,36,255"
+    if mode == "Light" or luminance > 145 then
+        return "255,255,255,215", "255,255,255,240", "18,24,38,255"
     end
-
     return "24,28,40,185", "16,20,30,235", "240,244,255,255"
 end
 
 local VALID_COLOR_KEYS = {
     ColorAccentRGB = true,
     ColorBgRGB = true,
+    ColorSurfaceRGB = true,
     ColorStrokeRGB = true,
     ColorTextRGB = true,
     ColorSubTextRGB = true
@@ -66,42 +66,45 @@ local function getEff(ov, key, fallback)
 end
 
 local function getResolvedDerived(ov)
-    local bgRGB      = getEff(ov, 'ColorBgRGB',       '204,222,255')
-    local strokeRGB  = getEff(ov, 'ColorStrokeRGB',   '204,222,255')
-    local textRGB    = getEff(ov, 'ColorTextRGB',     '204,222,255')
-    local subRGB     = getEff(ov, 'ColorSubTextRGB',  '204,222,255')
-    local accentRGB  = normalizeRgb(getEff(ov, 'ColorAccentRGB', '72,209,204')) or '72,209,204'
-    local hoverRGB   = getEff(ov, 'ColorHoverRGB',    '255,255,255')
-    local ringRGB    = getEff(ov, 'ColorRingBackRGB', '255,255,255')
+    local mode       = getEff(ov, 'ThemeMode',        'Dark')
+    local bgRGB      = normalizeRgb(getEff(ov, 'ColorBgRGB',      '16,22,34')) or '16,22,34'
+    local surfaceRGB = normalizeRgb(getEff(ov, 'ColorSurfaceRGB', '24,33,50')) or '24,33,50'
+    local strokeRGB  = normalizeRgb(getEff(ov, 'ColorStrokeRGB',  '148,175,214')) or '148,175,214'
+    local textRGB    = normalizeRgb(getEff(ov, 'ColorTextRGB',    '236,242,255')) or '236,242,255'
+    local subRGB     = normalizeRgb(getEff(ov, 'ColorSubTextRGB', '174,190,218')) or '174,190,218'
+    local accentRGB  = normalizeRgb(getEff(ov, 'ColorAccentRGB',  '56,189,248')) or '56,189,248'
+    local hoverRGB   = normalizeRgb(getEff(ov, 'ColorHoverRGB',   '255,255,255')) or '255,255,255'
+    local ringRGB    = normalizeRgb(getEff(ov, 'ColorRingBackRGB','255,255,255')) or '255,255,255'
 
-    local bgA        = getEff(ov, 'BgAlpha',          '26')
-    local strokeA    = getEff(ov, 'StrokeAlpha',      '60')
-    local subA       = getEff(ov, 'SubTextAlpha',     '180')
-    local ringA      = getEff(ov, 'RingBackAlpha',    '30')
-    local wBackA     = getEff(ov, 'WaveBackAlpha',    '20')
-    local wFrontA    = getEff(ov, 'WaveFrontAlpha',   '35')
+    local bgA        = getEff(ov, 'BgAlpha',        '120')
+    local strokeA    = getEff(ov, 'StrokeAlpha',    '70')
+    local subA       = getEff(ov, 'SubTextAlpha',   '195')
+    local ringA      = getEff(ov, 'RingBackAlpha',  '36')
+    local wBackA     = getEff(ov, 'WaveBackAlpha',  '26')
+    local wFrontA    = getEff(ov, 'WaveFrontAlpha', '46')
 
-    local targetKey = SKIN:GetVariable('TargetColorKey', 'ColorAccentRGB')
+    local targetKey = (ov and ov.TargetColorKey) or SKIN:GetVariable('TargetColorKey', 'ColorAccentRGB')
     if not VALID_COLOR_KEYS[targetKey] then targetKey = 'ColorAccentRGB' end
-    local targetRGB = normalizeRgb(ov and ov[targetKey] or SKIN:GetVariable(targetKey, accentRGB)) or accentRGB
-    local inputBg, inputBgStrong, inputText = computeInputDerived(targetRGB)
+    local targetRGB = normalizeRgb((ov and ov[targetKey]) or SKIN:GetVariable(targetKey, accentRGB)) or accentRGB
+    local inputBg, inputBgStrong, inputText = computeInputDerived(bgRGB, mode)
 
     local derived = {
         { 'GlassFill',         bgRGB .. ',' .. bgA },
         { 'ColorBg',           bgRGB .. ',' .. bgA },
+        { 'ColorSurface',      surfaceRGB .. ',' .. bgA },
         { 'GlassStroke',       strokeRGB .. ',' .. strokeA },
         { 'ColorStroke',       strokeRGB .. ',' .. strokeA },
         { 'ColorPrimary',      textRGB .. ',255' },
         { 'ColorText',         textRGB .. ',255' },
         { 'ColorSecondary',    subRGB .. ',' .. subA },
         { 'ColorLabel',        subRGB .. ',' .. subA },
-        { 'ColorTextMuted',    subRGB .. ',160' },
+        { 'ColorTextMuted',    subRGB .. ',165' },
         { 'ColorAccent',       accentRGB .. ',255' },
         { 'ColorIconPin',      accentRGB .. ',255' },
         { 'ColorHover',        hoverRGB .. ',255' },
         { 'ColorRingBack',     ringRGB .. ',' .. ringA },
-        { 'WaveColorBack',     bgRGB .. ',' .. wBackA },
-        { 'WaveColorFront',    bgRGB .. ',' .. wFrontA },
+        { 'WaveColorBack',     accentRGB .. ',' .. wBackA },
+        { 'WaveColorFront',    accentRGB .. ',' .. wFrontA },
         { 'DockTileFill',      hoverRGB .. ',14' },
         { 'DockTileHoverFill', hoverRGB .. ',28' },
         { 'DockTileEditFill',  hoverRGB .. ',20' },
@@ -255,6 +258,9 @@ function ApplyActiveTab()
     if tab == 'Style' then
         SyncTargetColorUI()
         SyncFontUI()
+    elseif tab == 'Widgets' then
+        SyncPrayerOffsetsUI()
+        SyncWeatherApiUI()
     elseif tab == 'DockV2' then
         ApplyDockSlotStates()
     end
@@ -465,22 +471,25 @@ local TARGET_BTN_META = {
 }
 
 local SWATCH_META = {
+    { rgb = '56,189,248',  meter = 'SwatchSky'     },
+    { rgb = '37,99,235',   meter = 'SwatchBlue'    },
+    { rgb = '245,158,11',  meter = 'SwatchAmber'   },
     { rgb = '72,209,204',  meter = 'SwatchTeal'    },
-    { rgb = '96,165,250',  meter = 'SwatchSky'     },
-    { rgb = '129,140,248', meter = 'SwatchIndigo'  },
-    { rgb = '251,113,133', meter = 'SwatchRose'    },
-    { rgb = '239,68,68',   meter = 'SwatchRed'     },
-    { rgb = '251,191,36',  meter = 'SwatchAmber'   },
-    { rgb = '52,211,153',  meter = 'SwatchEmerald' }
+    { rgb = '244,114,182', meter = 'SwatchPink'    },
+    { rgb = '52,211,153',  meter = 'SwatchEmerald' },
+    { rgb = '239,68,68',   meter = 'SwatchRed'     }
 }
 
 local FONT_PRESET_META = {
-    { var = 'FontUI',         val = 'Readex Pro',                btn = 'BtnPresetUIReadex',     txt = 'TxtPresetUIReadex'     },
-    { var = 'FontUI',         val = 'thmanyah serif display',     btn = 'BtnPresetUIThmanyah',   txt = 'TxtPresetUIThmanyah'   },
-    { var = 'FontArabic',     val = 'Readex Pro',                btn = 'BtnPresetArReadex',     txt = 'TxtPresetArReadex'     },
-    { var = 'FontArabic',     val = 'IBM Plex Sans Arabic',      btn = 'BtnPresetArIBM',        txt = 'TxtPresetArIBM'        },
-    { var = 'FontArabicBold', val = 'Readex Pro',  btn = 'BtnPresetArBoldReadex', txt = 'TxtPresetArBoldReadex' },
-    { var = 'FontArabicBold', val = 'IBM Plex Sans Arabic', btn = 'BtnPresetArBoldIBM', txt = 'TxtPresetArBoldIBM' }
+    { var = 'FontUI',         val = 'thmanyah serif display',      btn = 'BtnPresetUIThmanyah',     txt = 'TxtPresetUIThmanyah'     },
+    { var = 'FontUI',         val = 'Readex Pro',                  btn = 'BtnPresetUIReadex',       txt = 'TxtPresetUIReadex'       },
+    { var = 'FontUI',         val = 'IBM Plex Sans Arabic',        btn = 'BtnPresetUIIBM',          txt = 'TxtPresetUIIBM'          },
+    { var = 'FontArabic',     val = 'thmanyah serif display',      btn = 'BtnPresetArThmanyah',     txt = 'TxtPresetArThmanyah'     },
+    { var = 'FontArabic',     val = 'Readex Pro',                  btn = 'BtnPresetArReadex',       txt = 'TxtPresetArReadex'       },
+    { var = 'FontArabic',     val = 'IBM Plex Sans Arabic',        btn = 'BtnPresetArIBM',          txt = 'TxtPresetArIBM'          },
+    { var = 'FontArabicBold', val = 'thmanyah serif display Bold', btn = 'BtnPresetArBoldThmanyah', txt = 'TxtPresetArBoldThmanyah' },
+    { var = 'FontArabicBold', val = 'Readex Pro',                  btn = 'BtnPresetArBoldReadex',   txt = 'TxtPresetArBoldReadex'   },
+    { var = 'FontArabicBold', val = 'IBM Plex Sans Arabic',        btn = 'BtnPresetArBoldIBM',      txt = 'TxtPresetArBoldIBM'      }
 }
 
 function SyncFontUI()
@@ -502,8 +511,8 @@ function SyncFontUI()
     for _, item in ipairs(FONT_PRESET_META) do
         local isAct = (currentMap[item.var] == string.lower(item.val))
         local shape = isAct
-            and 'Rectangle 0,0,48,24,#ControlRadius# | #ActiveFill# | #ActiveStroke#'
-            or  'Rectangle 0,0,48,24,#ControlRadius# | #PillFill# | #PillStroke#'
+            and 'Rectangle 0,0,132,24,#ControlRadius# | #ActiveFill# | #ActiveStroke#'
+            or  'Rectangle 0,0,132,24,#ControlRadius# | #PillFill# | #PillStroke#'
         local fg = isAct and '#ColorAccent#' or '#ColorSecondary#'
         SKIN:Bang('!SetOption', item.btn, 'Shape', shape)
         SKIN:Bang('!SetOption', item.txt, 'FontColor', fg)
@@ -672,30 +681,35 @@ end
 -- ---------------------------------------------------------------
 -- Dark / Light Mode Switcher (Preserves ColorAccentRGB)
 -- ---------------------------------------------------------------
-local function applyThemeModeTokens(mode)
+local function applyThemeModeTokens(mode, customTokens)
     local t
     if mode == 'Light' then
         t = {
             ThemeMode = 'Light',
-            ColorBgRGB = '255,255,255',
-            ColorSurfaceRGB = '245,248,255',
-            ColorStrokeRGB = '255,255,255',
-            ColorTextRGB = '24,30,44',
-            ColorSubTextRGB = '58,68,88',
+            ColorBgRGB = '248,250,254',
+            ColorSurfaceRGB = '235,241,250',
+            ColorStrokeRGB = '100,116,139',
+            ColorTextRGB = '18,24,38',
+            ColorSubTextRGB = '64,78,102',
             ColorHoverRGB = '15,23,42',
             ColorRingBackRGB = '24,30,44'
         }
     else
         t = {
             ThemeMode = 'Dark',
-            ColorBgRGB = '204,222,255',
-            ColorSurfaceRGB = '204,222,255',
-            ColorStrokeRGB = '204,222,255',
-            ColorTextRGB = '204,222,255',
-            ColorSubTextRGB = '204,222,255',
+            ColorBgRGB = '16,22,34',
+            ColorSurfaceRGB = '24,33,50',
+            ColorStrokeRGB = '148,175,214',
+            ColorTextRGB = '236,242,255',
+            ColorSubTextRGB = '174,190,218',
             ColorHoverRGB = '255,255,255',
             ColorRingBackRGB = '255,255,255'
         }
+    end
+    if customTokens then
+        for k, v in pairs(customTokens) do
+            t[k] = v
+        end
     end
     for k, v in pairs(t) do
         SKIN:Bang('!SetVariable', k, v)
@@ -715,35 +729,103 @@ end
 -- Built-in & Custom Glass Presets (Wallpaper or Color only)
 -- ---------------------------------------------------------------
 local PRESETS = {
+    -- Glass Presets
     FrostDark = {
         ThemeMode = 'Dark',
         BlurType = 'Wallpaper',
         BlurCorner = 'Round',
         CornerRadius = 32,
-        BgAlpha = 125,
+        StrokeWidth = 1,
+        BgAlpha = 120,
         BlurStrength = 50,
-        StrokeAlpha = 60,
-        ColorAccentRGB = '0,173,181'
+        StrokeAlpha = 70,
+        ColorBgRGB = '16,22,34',
+        ColorSurfaceRGB = '24,33,50',
+        ColorStrokeRGB = '148,175,214',
+        ColorTextRGB = '236,242,255',
+        ColorSubTextRGB = '174,190,218',
+        ColorAccentRGB = '56,189,248'
     },
     ClearLight = {
         ThemeMode = 'Light',
         BlurType = 'Wallpaper',
         BlurCorner = 'RoundSmall',
         CornerRadius = 16,
-        BgAlpha = 155,
+        StrokeWidth = 1,
+        BgAlpha = 165,
         BlurStrength = 40,
-        StrokeAlpha = 60,
-        ColorAccentRGB = '59,130,246'
+        StrokeAlpha = 55,
+        ColorBgRGB = '248,250,254',
+        ColorSurfaceRGB = '235,241,250',
+        ColorStrokeRGB = '100,116,139',
+        ColorTextRGB = '18,24,38',
+        ColorSubTextRGB = '64,78,102',
+        ColorAccentRGB = '37,99,235'
     },
     DeepMica = {
         ThemeMode = 'Dark',
         BlurType = 'Wallpaper',
         BlurCorner = 'Round',
         CornerRadius = 32,
-        BgAlpha = 96,
+        StrokeWidth = 1,
+        BgAlpha = 145,
         BlurStrength = 35,
-        StrokeAlpha = 0,
+        StrokeAlpha = 45,
+        ColorBgRGB = '12,15,24',
+        ColorSurfaceRGB = '20,25,38',
+        ColorStrokeRGB = '112,126,158',
+        ColorTextRGB = '238,241,248',
+        ColorSubTextRGB = '162,172,196',
         ColorAccentRGB = '245,158,11'
+    },
+    -- Brand Presets (Personal, Graphixy, Vectura — curated distinct palettes & geometry)
+    BrandPersonal = {
+        ThemeMode = 'Dark',
+        BlurType = 'Wallpaper',
+        BlurCorner = 'Round',
+        CornerRadius = 28,
+        StrokeWidth = 1,
+        BgAlpha = 130,
+        BlurStrength = 45,
+        StrokeAlpha = 65,
+        ColorBgRGB = '14,17,22',
+        ColorSurfaceRGB = '23,28,36',
+        ColorStrokeRGB = '148,163,184',
+        ColorTextRGB = '244,243,238',
+        ColorSubTextRGB = '178,184,196',
+        ColorAccentRGB = '245,180,84'
+    },
+    BrandGraphixy = {
+        ThemeMode = 'Dark',
+        BlurType = 'Wallpaper',
+        BlurCorner = 'Round',
+        CornerRadius = 24,
+        StrokeWidth = 1,
+        BgAlpha = 136,
+        BlurStrength = 48,
+        StrokeAlpha = 68,
+        ColorBgRGB = '17,15,31',
+        ColorSurfaceRGB = '28,24,49',
+        ColorStrokeRGB = '152,140,214',
+        ColorTextRGB = '245,243,255',
+        ColorSubTextRGB = '186,180,218',
+        ColorAccentRGB = '236,96,178'
+    },
+    BrandVectura = {
+        ThemeMode = 'Dark',
+        BlurType = 'Wallpaper',
+        BlurCorner = 'RoundSmall',
+        CornerRadius = 18,
+        StrokeWidth = 1,
+        BgAlpha = 138,
+        BlurStrength = 40,
+        StrokeAlpha = 62,
+        ColorBgRGB = '13,20,22',
+        ColorSurfaceRGB = '21,31,34',
+        ColorStrokeRGB = '112,162,156',
+        ColorTextRGB = '238,248,247',
+        ColorSubTextRGB = '166,196,192',
+        ColorAccentRGB = '45,212,191'
     }
 }
 
@@ -751,20 +833,38 @@ function ApplyPreset(name)
     local p = PRESETS[name]
     if not p then return end
 
-    local ov = applyThemeModeTokens(p.ThemeMode)
+    local prevBlur = tonumber(SKIN:GetVariable('BlurStrength')) or 50
+    local customTokens = {
+        ColorBgRGB = p.ColorBgRGB,
+        ColorSurfaceRGB = p.ColorSurfaceRGB,
+        ColorStrokeRGB = p.ColorStrokeRGB,
+        ColorTextRGB = p.ColorTextRGB,
+        ColorSubTextRGB = p.ColorSubTextRGB
+    }
+    local ov = applyThemeModeTokens(p.ThemeMode, customTokens)
     syncBackgroundMode(p.BlurType)
     writeVar('BlurCorner', p.BlurCorner)
     writeVar('CornerRadius', p.CornerRadius)
+    writeVar('StrokeWidth', p.StrokeWidth or 1)
     writeVar('BgAlpha', p.BgAlpha)
     writeVar('BlurStrength', p.BlurStrength)
     writeVar('StrokeAlpha', p.StrokeAlpha)
     writeVar('ColorAccentRGB', p.ColorAccentRGB)
+    writeVar('TargetColorKey', 'ColorAccentRGB')
+    SKIN:Bang('!SetVariable', 'TargetColorKey', 'ColorAccentRGB')
+
     ov.BgAlpha = p.BgAlpha
     ov.StrokeAlpha = p.StrokeAlpha
     ov.ColorAccentRGB = p.ColorAccentRGB
+    ov.TargetColorKey = 'ColorAccentRGB'
     writeResolvedDerived(ov)
     writeVar('ActivePreset', name)
-    refreshTheme()
+
+    if p.BlurType == 'Wallpaper' and prevBlur ~= p.BlurStrength then
+        regenerateBlurredWallpaper(p.BlurStrength)
+    else
+        refreshTheme()
+    end
 end
 
 local CUSTOM_KEYS = {
@@ -773,15 +873,15 @@ local CUSTOM_KEYS = {
     { key = 'BlurCorner', default = 'Round' },
     { key = 'CornerRadius', default = '32' },
     { key = 'StrokeWidth', default = '1' },
-    { key = 'BgAlpha', default = '26' },
+    { key = 'BgAlpha', default = '120' },
     { key = 'BlurStrength', default = '50' },
-    { key = 'StrokeAlpha', default = '60' },
-    { key = 'ColorBgRGB', default = '204,222,255' },
-    { key = 'ColorSurfaceRGB', default = '204,222,255' },
-    { key = 'ColorStrokeRGB', default = '204,222,255' },
-    { key = 'ColorTextRGB', default = '204,222,255' },
-    { key = 'ColorSubTextRGB', default = '204,222,255' },
-    { key = 'ColorAccentRGB', default = '72,209,204' },
+    { key = 'StrokeAlpha', default = '70' },
+    { key = 'ColorBgRGB', default = '16,22,34' },
+    { key = 'ColorSurfaceRGB', default = '24,33,50' },
+    { key = 'ColorStrokeRGB', default = '148,175,214' },
+    { key = 'ColorTextRGB', default = '236,242,255' },
+    { key = 'ColorSubTextRGB', default = '174,190,218' },
+    { key = 'ColorAccentRGB', default = '56,189,248' },
     { key = 'ColorHoverRGB', default = '255,255,255' },
     { key = 'ColorRingBackRGB', default = '255,255,255' },
     { key = 'FontUI', default = 'Readex Pro' },
@@ -827,3 +927,100 @@ function LoadCustomPreset()
     writeVar('ActivePreset', 'Custom')
     refreshTheme()
 end
+
+-- ---------------------------------------------------------------
+-- Prayer Times Minute Offsets (-30..+30, step +-1; isolated from presets)
+-- ---------------------------------------------------------------
+local PRAYER_NAMES = { 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha' }
+local VALID_PRAYER_NAMES = { Fajr = true, Dhuhr = true, Asr = true, Maghrib = true, Isha = true }
+
+local function formatOffsetLabel(val)
+    if val > 0 then return '+' .. tostring(val) end
+    return tostring(val)
+end
+
+function SyncPrayerOffsetsUI()
+    for _, name in ipairs(PRAYER_NAMES) do
+        local val = clamp(math.floor((tonumber(SKIN:GetVariable('PrayerOffset' .. name, '0')) or 0) + 0.5), -30, 30)
+        SKIN:Bang('!SetOption', 'TxtPrayerOff' .. name .. 'Val', 'Text', formatOffsetLabel(val))
+        SKIN:Bang('!UpdateMeter', 'TxtPrayerOff' .. name .. 'Val')
+    end
+end
+
+function StepPrayerOffset(prayerName, delta)
+    if not VALID_PRAYER_NAMES[prayerName] then return end
+    local key = 'PrayerOffset' .. prayerName
+    local current = tonumber(SKIN:GetVariable(key, '0')) or 0
+    local step = tonumber(delta) or 0
+    local nextVal = clamp(math.floor(current + step + 0.5), -30, 30)
+    SKIN:Bang('!SetVariable', key, tostring(nextVal))
+    writeVar(key, tostring(nextVal))
+    SyncPrayerOffsetsUI()
+    SKIN:Bang('!Redraw')
+    local rootCfg = SKIN:ReplaceVariables('#ROOTCONFIG#')
+    SKIN:Bang('!Refresh', rootCfg .. '\\skins\\Prayer')
+    SKIN:Bang('!Refresh', rootCfg .. '\\skins\\TaskbarStrip')
+end
+
+-- ---------------------------------------------------------------
+-- Weather City (URL-encoded sync) & Optional OpenWeatherMap Key
+-- ---------------------------------------------------------------
+local function trimStr(s)
+    if not s then return '' end
+    return string.gsub(tostring(s), '^%s*(.-)%s*$', '%1')
+end
+
+local function urlEncodeCity(str)
+    local s = trimStr(str)
+    s = string.gsub(s, '([^%w%-_%.~,])', function(c)
+        return string.format('%%%02X', string.byte(c))
+    end)
+    return s
+end
+
+function SyncWeatherApiUI()
+    local key = trimStr(SKIN:GetVariable('APIKey', ''))
+    local label = (key ~= '') and 'OpenWeatherMap active (click to edit/clear)' or 'Open-Meteo default (click to add OWM key)'
+    SKIN:Bang('!SetOption', 'TxtInputWeatherApiKey', 'Text', label)
+    SKIN:Bang('!UpdateMeter', 'TxtInputWeatherApiKey')
+end
+
+function SetPrayerCity(city)
+    local clean = trimStr(city)
+    if clean == '' then return end
+    local encoded = urlEncodeCity(clean)
+    local apiKey = trimStr(SKIN:GetVariable('APIKey', ''))
+    local units = SKIN:GetVariable('Units', 'metric')
+    local url = 'https://api.openweathermap.org/data/2.5/weather?q=' .. encoded .. '&units=' .. units .. '&appid=' .. apiKey
+
+    writeVar('PrayerCity', clean)
+    writeVar('Location', clean)
+    writeVar('LocationEncoded', encoded)
+    writeVar('URL', url)
+    SKIN:Bang('!SetVariable', 'PrayerCity', clean)
+    SKIN:Bang('!SetVariable', 'Location', clean)
+    SKIN:Bang('!SetVariable', 'LocationEncoded', encoded)
+    SKIN:Bang('!SetVariable', 'URL', url)
+    refreshTheme()
+end
+
+function SetWeatherApiKey(rawKey)
+    local clean = trimStr(rawKey)
+    local disabled = (clean == '') and '1' or '0'
+    local encoded = SKIN:GetVariable('LocationEncoded', 'Oued%20Athmania,DZ')
+    local units = SKIN:GetVariable('Units', 'metric')
+    local url = 'https://api.openweathermap.org/data/2.5/weather?q=' .. encoded .. '&units=' .. units .. '&appid=' .. clean
+
+    writeVar('APIKey', clean)
+    writeVar('WeatherOwmDisabled', disabled)
+    writeVar('URL', url)
+    SKIN:Bang('!SetVariable', 'APIKey', clean)
+    SKIN:Bang('!SetVariable', 'WeatherOwmDisabled', disabled)
+    SKIN:Bang('!SetVariable', 'URL', url)
+    SyncWeatherApiUI()
+    SKIN:Bang('!Redraw')
+    local rootCfg = SKIN:ReplaceVariables('#ROOTCONFIG#')
+    SKIN:Bang('!Refresh', rootCfg .. '\\skins\\Weather')
+    SKIN:Bang('!Refresh', rootCfg .. '\\skins\\TaskbarStrip')
+end
+

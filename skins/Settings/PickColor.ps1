@@ -3,15 +3,17 @@
     [string]$VarFile = "",
     [string]$TargetKey = "CurrentTargetRGB",
     [string]$VarKey = "",
-    [string]$InitialRgb = "106,130,251",
+    [string]$InitialRgb = "56,189,248",
     [string]$CurrentRGB = "",
     [string]$RainmeterExe = "",
     [string]$ThemeGroup = "VellumGlassGroup",
-    [string]$BgAlpha = "26",
-    [string]$StrokeAlpha = "60",
-    [string]$SubTextAlpha = "180",
-    [string]$WaveBackAlpha = "20",
-    [string]$WaveFrontAlpha = "35"
+    [string]$ThemeMode = "Dark",
+    [string]$ColorBgRGB = "16,22,34",
+    [string]$BgAlpha = "120",
+    [string]$StrokeAlpha = "70",
+    [string]$SubTextAlpha = "195",
+    [string]$WaveBackAlpha = "26",
+    [string]$WaveFrontAlpha = "46"
 )
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -54,17 +56,16 @@ if (-not [string]::IsNullOrWhiteSpace($CurrentRGB)) {
     $InitialRgb = $CurrentRGB
 }
 
-$validKeys = @("ColorAccentRGB", "ColorBgRGB", "ColorStrokeRGB", "ColorTextRGB", "ColorSubTextRGB")
+$validKeys = @("ColorAccentRGB", "ColorBgRGB", "ColorSurfaceRGB", "ColorStrokeRGB", "ColorTextRGB", "ColorSubTextRGB")
 if ($validKeys -notcontains $TargetKey) {
-    $TargetKey = "CurrentTargetRGB"
+    exit 0
 }
-
 if (-not (Test-Path -LiteralPath $VariablesPath)) {
     throw "Variables.inc not found: $VariablesPath"
 }
 
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
-$fallback = [System.Drawing.Color]::FromArgb(255, 106, 130, 251)
+$fallback = [System.Drawing.Color]::FromArgb(255, 56, 189, 248)
 $currentColor = Parse-Rgb -Value $InitialRgb -Fallback $fallback
 
 $dialog = New-Object System.Windows.Forms.ColorDialog
@@ -79,19 +80,21 @@ if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) {
 $content = [System.IO.File]::ReadAllText($VariablesPath, $utf8Bom)
 $c = $dialog.Color
 $rgb = "$($c.R),$($c.G),$($c.B)"
-$luminance = (0.299 * $c.R + 0.587 * $c.G + 0.114 * $c.B)
-$isLight = $luminance -gt 145
 
-$inputBg = if ($isLight) { "255,255,255,190" } else { "24,28,40,185" }
-$inputBgStrong = if ($isLight) { "255,255,255,235" } else { "16,20,30,235" }
-$inputText = if ($isLight) { "20,24,36,255" } else { "240,244,255,255" }
+# Compute input box contrast from ThemeMode / effective background RGB (never accent!)
+$effBgStr = if ($TargetKey -eq "ColorBgRGB") { $rgb } else { $ColorBgRGB }
+$bgColor = Parse-Rgb -Value $effBgStr -Fallback ([System.Drawing.Color]::FromArgb(255, 16, 22, 34))
+$bgLum = (0.299 * $bgColor.R + 0.587 * $bgColor.G + 0.114 * $bgColor.B)
+$isLight = ($ThemeMode -eq "Light") -or ($bgLum -gt 145)
+
+$inputBg = if ($isLight) { "255,255,255,215" } else { "24,28,40,185" }
+$inputBgStrong = if ($isLight) { "255,255,255,240" } else { "16,20,30,235" }
+$inputText = if ($isLight) { "18,24,38,255" } else { "240,244,255,255" }
 $urgentColor = "235,87,87,255"
 
 $content = Set-IniVariable -Content $content -Key "CurrentTargetRGB" -Value $rgb
-if ($validKeys -contains $TargetKey) {
-    $content = Set-IniVariable -Content $content -Key $TargetKey -Value $rgb
-    $content = Set-IniVariable -Content $content -Key "ActivePreset" -Value "None"
-}
+$content = Set-IniVariable -Content $content -Key $TargetKey -Value $rgb
+$content = Set-IniVariable -Content $content -Key "ActivePreset" -Value "None"
 $content = Set-IniVariable -Content $content -Key "InputBgColor" -Value $inputBg
 $content = Set-IniVariable -Content $content -Key "InputBgColorStrong" -Value $inputBgStrong
 $content = Set-IniVariable -Content $content -Key "ColorInputText" -Value $inputText
@@ -100,11 +103,13 @@ $content = Set-IniVariable -Content $content -Key "ColorUrgent" -Value $urgentCo
 if ($TargetKey -eq "ColorAccentRGB") {
     $content = Set-IniVariable -Content $content -Key "ColorAccent" -Value "$rgb,255"
     $content = Set-IniVariable -Content $content -Key "ColorIconPin" -Value "$rgb,255"
+    $content = Set-IniVariable -Content $content -Key "WaveColorBack" -Value "$rgb,$WaveBackAlpha"
+    $content = Set-IniVariable -Content $content -Key "WaveColorFront" -Value "$rgb,$WaveFrontAlpha"
 } elseif ($TargetKey -eq "ColorBgRGB") {
     $content = Set-IniVariable -Content $content -Key "GlassFill" -Value "$rgb,$BgAlpha"
     $content = Set-IniVariable -Content $content -Key "ColorBg" -Value "$rgb,$BgAlpha"
-    $content = Set-IniVariable -Content $content -Key "WaveColorBack" -Value "$rgb,$WaveBackAlpha"
-    $content = Set-IniVariable -Content $content -Key "WaveColorFront" -Value "$rgb,$WaveFrontAlpha"
+} elseif ($TargetKey -eq "ColorSurfaceRGB") {
+    $content = Set-IniVariable -Content $content -Key "ColorSurface" -Value "$rgb,$BgAlpha"
 } elseif ($TargetKey -eq "ColorStrokeRGB") {
     $content = Set-IniVariable -Content $content -Key "GlassStroke" -Value "$rgb,$StrokeAlpha"
     $content = Set-IniVariable -Content $content -Key "ColorStroke" -Value "$rgb,$StrokeAlpha"
@@ -114,13 +119,14 @@ if ($TargetKey -eq "ColorAccentRGB") {
 } elseif ($TargetKey -eq "ColorSubTextRGB") {
     $content = Set-IniVariable -Content $content -Key "ColorSecondary" -Value "$rgb,$SubTextAlpha"
     $content = Set-IniVariable -Content $content -Key "ColorLabel" -Value "$rgb,$SubTextAlpha"
-    $content = Set-IniVariable -Content $content -Key "ColorTextMuted" -Value "$rgb,160"
+    $content = Set-IniVariable -Content $content -Key "ColorTextMuted" -Value "$rgb,165"
 }
 
 $content = $content -replace "`r?`n", "`r`n"
 $tempBase = Join-Path (Split-Path -Parent $VariablesPath) ('.' + [System.IO.Path]::GetFileName($VariablesPath) + '.' + [Guid]::NewGuid().ToString('N'))
 $tempPath = $tempBase + '.tmp'
 $backupPath = $tempBase + '.bak'
+
 try {
     [System.IO.File]::WriteAllText($tempPath, $content, $utf8Bom)
     [System.IO.File]::Replace($tempPath, $VariablesPath, $backupPath)

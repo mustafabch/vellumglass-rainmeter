@@ -1,6 +1,6 @@
 ﻿; ═══════════════════════════════════════════════════════════════
-; Shared Glassify V2 Backdrop Module (@Resources\GlassBackdrop.inc)
-; Pure-Rainmeter bridge for ClockV2.ini and DockV2.ini.
+; Shared VellumGlass V2 Backdrop Module (@Resources\GlassBackdrop.inc)
+; Pure-Rainmeter bridge for ClockV2.ini, DockV2.ini, and PrayerTimes.ini.
 ; Maps Variables.inc theme tokens and renders the frosted-wallpaper
 ; layer when BlurType=Wallpaper (GlassWallpaperHidden=0).
 ;
@@ -11,6 +11,7 @@
 
 [Variables]
 BgColor=#ColorBgRGB#
+SurfaceColor=#ColorSurfaceRGB#
 BorderColor=#ColorStrokeRGB#
 BorderAlpha=#StrokeAlpha#
 TextColor=#ColorTextRGB#

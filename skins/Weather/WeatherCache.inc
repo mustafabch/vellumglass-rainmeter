@@ -1,0 +1,10 @@
+﻿[Variables]
+CachedTemp=--
+CachedHigh=--
+CachedLow=--
+CachedIcon=not-available
+CachedCondition=
+CachedHumidity=--
+CachedWind=--
+CachedSource=cache
+CachedUpdated=

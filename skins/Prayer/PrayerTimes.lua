@@ -127,6 +127,23 @@ end
 local ORDER = { 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha' }
 local cachedTimes = nil
 
+local function clampOffset(v)
+    local n = math.floor((tonumber(v) or 0) + 0.5)
+    if n < -30 then return -30 end
+    if n > 30 then return 30 end
+    return n
+end
+
+local function readOffsets()
+    return {
+        Fajr    = clampOffset(SKIN:GetVariable('PrayerOffsetFajr', '0')),
+        Dhuhr   = clampOffset(SKIN:GetVariable('PrayerOffsetDhuhr', '0')),
+        Asr     = clampOffset(SKIN:GetVariable('PrayerOffsetAsr', '0')),
+        Maghrib = clampOffset(SKIN:GetVariable('PrayerOffsetMaghrib', '0')),
+        Isha    = clampOffset(SKIN:GetVariable('PrayerOffsetIsha', '0'))
+    }
+end
+
 function Initialize()
     lastDateKey = nil
     lastNextKey = nil
@@ -138,7 +155,12 @@ function Update()
     local lat = tonumber(SKIN:GetVariable('PrayerLat', '36.2496')) or 36.2496
     local lon = tonumber(SKIN:GetVariable('PrayerLon', '6.2871')) or 6.2871
     local methodId = tonumber(SKIN:GetVariable('PrayerMethod', '19')) or 19
-    local dateKey = string.format('%04d-%02d-%02d|%.4f|%.4f|%d', now.year, now.month, now.day, lat, lon, methodId)
+    local offsets = readOffsets()
+    local dateKey = string.format(
+        '%04d-%02d-%02d|%.4f|%.4f|%d|%d,%d,%d,%d,%d',
+        now.year, now.month, now.day, lat, lon, methodId,
+        offsets.Fajr, offsets.Dhuhr, offsets.Asr, offsets.Maghrib, offsets.Isha
+    )
 
     local changed = false
 
@@ -146,6 +168,9 @@ function Update()
         lastDateKey = dateKey
         local tz = localTimezoneOffsetHours()
         cachedTimes = computePrayerMinutes(now.year, now.month, now.day, lat, lon, tz, methodId)
+        for _, name in ipairs(ORDER) do
+            cachedTimes[name] = (cachedTimes[name] + offsets[name]) % 1440
+        end
 
         for _, name in ipairs(ORDER) do
             SKIN:Bang('!SetOption', 'Meter' .. name .. 'Time', 'Text', formatMinutes(cachedTimes[name]))

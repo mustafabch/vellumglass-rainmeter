@@ -115,10 +115,12 @@ function ApplyLayout()
     SKIN:Bang('!SetOption', 'MeterGlassMask', 'Shape',
         string.format('Rectangle (#StrokeWidth#/2),(#StrokeWidth#/2),(%d-#StrokeWidth#),(%d-#StrokeWidth#),#BackdropRadius# | Fill Color 255,255,255,255 | StrokeWidth 0',
             dockW, dockH))
+    local originX = tonumber(SKIN:GetVariable('MonitorOriginX', '0')) or 0
+    local originY = tonumber(SKIN:GetVariable('MonitorOriginY', '0')) or 0
     SKIN:Bang('!SetOption', 'MeterGlassBlur', 'W', tostring(dockW))
     SKIN:Bang('!SetOption', 'MeterGlassBlur', 'ImageCrop',
-        string.format('(#CURRENTCONFIGX# - #MonitorOriginX#),(#CURRENTCONFIGY# - #MonitorOriginY#),%d,%d,1',
-            dockW, dockH))
+        string.format('(#CURRENTCONFIGX# - %d),(#CURRENTCONFIGY# - %d),%d,%d,1',
+            originX, originY, dockW, dockH))
 
     SKIN:Bang('!UpdateMeter', '*')
     SKIN:Bang('!Redraw')

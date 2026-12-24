@@ -15,8 +15,13 @@
 ; 7: سرعة الرياح كأرقام صحيحة (Wind Speed)
 CurrentObservations=(?si)"lon"\s*:\s*(-?\d+(?:\.\d+)?).*?"lat"\s*:\s*(-?\d+(?:\.\d+)?).*?"description"\s*:\s*"([^"]+)".*?"temp"\s*:\s*(-?\d+)(?:\.\d+)?.*?"pressure"\s*:\s*(\d+).*?"humidity"\s*:\s*(\d+).*?"speed"\s*:\s*(-?\d+)(?:\.\d+)?
 
-; 2. التعبير النمطي للتوقعات اليومية من Open-Meteo (يجلب النهاية الصغرى والعظمى لطقس اليوم الفعلي)
+; 2. التعبير النمطي الموحّد لـ Open-Meteo (البيانات الحالية + توقعات اليوم بدون مفتاح API)
 ; الفهرس (StringIndex):
-; 1: درجة الحرارة العظمى لليوم كأرقام صحيحة (Max/High Temp)
-; 2: درجة الحرارة الصغرى لليوم كأرقام صحيحة (Min/Low Temp)
-ForecastObservations=(?si)"temperature_2m_max"\s*:\s*\[\s*(-?\d+)(?:\.\d+)?\s*\].*?"temperature_2m_min"\s*:\s*\[\s*(-?\d+)(?:\.\d+)?\s*\]
+; 1: درجة الحرارة الحالية (temperature_2m)
+; 2: الرطوبة الحالية (relative_humidity_2m)
+; 3: نهار/ليل (is_day: 1=day, 0=night)
+; 4: رمز حالة الطقس WMO (weather_code)
+; 5: سرعة الرياح m/s (wind_speed_10m)
+; 6: درجة الحرارة العظمى لليوم (temperature_2m_max)
+; 7: درجة الحرارة الصغرى لليوم (temperature_2m_min)
+ForecastObservations=(?si)"current"\s*:\s*\{[^}]*?"temperature_2m"\s*:\s*(-?\d+)(?:\.\d+)?[^}]*?"relative_humidity_2m"\s*:\s*(\d+)[^}]*?"is_day"\s*:\s*(\d)[^}]*?"weather_code"\s*:\s*(\d+)[^}]*?"wind_speed_10m"\s*:\s*(-?\d+)(?:\.\d+)?.*?"temperature_2m_max"\s*:\s*\[\s*(-?\d+)(?:\.\d+)?\s*\].*?"temperature_2m_min"\s*:\s*\[\s*(-?\d+)(?:\.\d+)?\s*\]

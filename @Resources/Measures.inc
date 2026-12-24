@@ -8,10 +8,11 @@
 ; ───────────────────────────────────────────────────────────────
 [MeasureWeatherParent]
 Measure=WebParser
-URL=#URL#
+URL=https://api.openweathermap.org/data/2.5/weather?q=#LocationEncoded#&units=#Units#&appid=#APIKey#
 RegExp=#CurrentObservations#
 UpdateRate=#UpdateInterval#
 UpdateDivider=1
+Disabled=#WeatherOwmDisabled#
 DynamicVariables=1
 DecimalSeparator=.
 
@@ -68,27 +69,53 @@ StringIndex=7
 ; ───────────────────────────────────────────────────────────────
 [MeasureForecastParent]
 Measure=WebParser
-URL=https://api.open-meteo.com/v1/forecast?latitude=[MeasureLat]&longitude=[MeasureLon]&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1
+URL=https://api.open-meteo.com/v1/forecast?latitude=#PrayerLat#&longitude=#PrayerLon#&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto&forecast_days=1
 RegExp=#ForecastObservations#
 UpdateRate=#UpdateInterval#
 UpdateDivider=1
 DynamicVariables=1
+DecimalSeparator=.
 
 ; ───────────────────────────────────────────────────────────────
-; مقاييس التوقعات اليومية المشتقة (Open-Meteo)
+; مقاييس Open-Meteo الحالية والتوقعات اليومية (بديل مجاني بدون API Key)
 ; ───────────────────────────────────────────────────────────────
+
+[MeasureOmTemp]
+Measure=WebParser
+URL=[MeasureForecastParent]
+StringIndex=1
+
+[MeasureOmHumidity]
+Measure=WebParser
+URL=[MeasureForecastParent]
+StringIndex=2
+
+[MeasureOmIsDay]
+Measure=WebParser
+URL=[MeasureForecastParent]
+StringIndex=3
+
+[MeasureOmCode]
+Measure=WebParser
+URL=[MeasureForecastParent]
+StringIndex=4
+
+[MeasureOmWind]
+Measure=WebParser
+URL=[MeasureForecastParent]
+StringIndex=5
 
 ; درجة الحرارة العظمى لليوم (Max Temp) - عدد صحيح
 [MeasureHighTemp]
 Measure=WebParser
 URL=[MeasureForecastParent]
-StringIndex=1
+StringIndex=6
 
 ; درجة الحرارة الصغرى لليوم (Min Temp) - عدد صحيح
 [MeasureLowTemp]
 Measure=WebParser
 URL=[MeasureForecastParent]
-StringIndex=2
+StringIndex=7
 
 ; ───────────────────────────────────────────────────────────────
 ; [3] قياس أيقونة الطقس (يتحكم في تحديد الأيقونات بناءً على حالة الطقس)

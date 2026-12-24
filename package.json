@@ -1,0 +1,13 @@
+{
+  "name": "vellumglass-rainmeter",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "description": "VellumGlass frosted-glass Rainmeter 5.x desktop theme suite and read-only web preview server.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs",
+    "lint": "node --check server.mjs"
+  }
+}
